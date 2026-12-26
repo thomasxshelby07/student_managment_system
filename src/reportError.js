@@ -38,7 +38,9 @@ export function reportCrash(details) {
         userAgent: navigator.userAgent,
         timestamp: new Date().toISOString(),
       }),
-    }).catch(() => {});
+    }).catch((err) => {
+      console.error('Failed to report crash:', err);
+    });
   } catch {
     // ignore - reporting must never throw
   }
