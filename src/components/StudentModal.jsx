@@ -27,23 +27,33 @@ function StudentModal({ mode, student, onClose, onAdded, onUpdated }) {
     const payload = {
       name: form.name,
       email: form.email,
-      marks: Number(form.marks) || 0,
-      attendance: Number(form.attendance) || 0,
+      marks: form.marks === '' ? null : Number(form.marks),
+      attendance: form.attendance === '' ? null : Number(form.attendance),
       profile: { class: form.course },
     };
 
     if (mode === 'add') {
-      createStudent(payload).then((saved) => {
-        onAdded(saved);
-        setSaving(false);
-        onClose();
-      });
+      createStudent(payload)
+        .then((saved) => {
+          onAdded(saved);
+          setSaving(false);
+          onClose();
+        })
+        .catch((error) => {
+          console.error('Error creating student:', error);
+          setSaving(false);
+        });
     } else {
-      updateStudent(student.id, payload).then((updated) => {
-        setSaving(false);
-        onUpdated(updated);
-        onClose();
-      });
+      updateStudent(student.id, payload)
+        .then((updated) => {
+          setSaving(false);
+          onUpdated(updated);
+          onClose();
+        })
+        .catch((error) => {
+          console.error('Error updating student:', error);
+          setSaving(false);
+        });
     }
   }
 

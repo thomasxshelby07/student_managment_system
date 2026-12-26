@@ -28,7 +28,7 @@ export const students = [
     marks: 78,
     attendance: 95,
     profile: { class: '10-A' },
-    studyPartnerId: 3,
+    studyPartnerId: null,
   },
   {
     id: 4,

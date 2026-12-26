@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
+// eslint-disable-next-line no-unused-vars
 import StudentCard from './components/StudentCard';
+// eslint-disable-next-line no-unused-vars
 import StudentModal from './components/StudentModal';
 import { searchStudents, fetchStudentsPage } from './api';
 
@@ -41,17 +43,21 @@ function Students({ students, setStudents, onView }) {
   useEffect(() => {
     if (visibleCount <= PAGE_SIZE) return;
     const page = Math.ceil(visibleCount / PAGE_SIZE);
-    fetchStudentsPage(page, PAGE_SIZE).then(() => {
-      // refresh the list now that another page has come in
-      setStudents((prev) => [...prev]);
+    fetchStudentsPage(page, PAGE_SIZE).then((newStudents) => {
+      setStudents((prev) => [...prev, ...newStudents]);
     });
-  }, [visibleCount, students]);
+  }, [visibleCount]);
 
   function handleSortChange(e) {
     const key = e.target.value;
     setSortKey(key);
-    const sorted = [...students].sort((a, b) => (b[key] ?? 0) - (a[key] ?? 0));
-    setStudents(sorted);
+    const listToSort = query.trim() ? (searchResults ?? []) : students;
+    const sorted = [...listToSort].sort((a, b) => (b[key] ?? 0) - (a[key] ?? 0));
+    if (query.trim()) {
+      setSearchResults(sorted);
+    } else {
+      setStudents(sorted);
+    }
   }
 
   function handleDelete(id) {
