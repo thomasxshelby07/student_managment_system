@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
+// eslint-disable-next-line no-unused-vars
 import StudentCard from './components/StudentCard';
+// eslint-disable-next-line no-unused-vars
 import StudentModal from './components/StudentModal';
 import { searchStudents, fetchStudentsPage } from './api';
 
@@ -41,17 +43,19 @@ function Students({ students, setStudents, onView }) {
   useEffect(() => {
     if (visibleCount <= PAGE_SIZE) return;
     const page = Math.ceil(visibleCount / PAGE_SIZE);
-    fetchStudentsPage(page, PAGE_SIZE).then(() => {
-      // refresh the list now that another page has come in
-      setStudents((prev) => [...prev]);
+    fetchStudentsPage(page, PAGE_SIZE).then((newStudents) => {
+      if (!newStudents || newStudents.length === 0) return;
+      setStudents((prev) => {
+        const existingIds = new Set(prev.map((s) => s.id));
+        const uniqueNew = newStudents.filter((s) => !existingIds.has(s.id));
+        return [...prev, ...uniqueNew];
+      });
     });
-  }, [visibleCount, students]);
+  }, [visibleCount, setStudents]);
 
   function handleSortChange(e) {
     const key = e.target.value;
     setSortKey(key);
-    const sorted = [...students].sort((a, b) => (b[key] ?? 0) - (a[key] ?? 0));
-    setStudents(sorted);
   }
 
   function handleDelete(id) {
@@ -81,7 +85,9 @@ function Students({ students, setStudents, onView }) {
     setStudents((prev) => prev.map((s) => (s.id === updated.id ? { ...s, ...updated } : s)));
   }
 
-  const baseList = query.trim() ? searchResults ?? [] : students.slice(0, visibleCount);
+  const rawList = query.trim() ? searchResults ?? [] : students;
+  const sortedList = [...rawList].sort((a, b) => (b[sortKey] ?? 0) - (a[sortKey] ?? 0));
+  const baseList = query.trim() ? sortedList : sortedList.slice(0, visibleCount);
 
   return (
     <section className="students-page">
@@ -112,6 +118,7 @@ function Students({ students, setStudents, onView }) {
             onDelete={() => handleDelete(student.id)}
           />
         ))}
+
       </ul>
 
       {!query.trim() && visibleCount < students.length && (
