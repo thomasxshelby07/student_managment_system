@@ -27,9 +27,12 @@ function StudentModal({ mode, student, onClose, onAdded, onUpdated }) {
     const payload = {
       name: form.name,
       email: form.email,
-      marks: Number(form.marks) || 0,
-      attendance: Number(form.attendance) || 0,
-      profile: { class: form.course },
+      marks: form.marks !== '' ? Number(form.marks) : 0,
+      attendance: form.attendance !== '' ? Number(form.attendance) : 0,
+      profile: {
+        ...(student?.profile || {}),
+        class: form.course,
+      },
     };
 
     if (mode === 'add') {
@@ -37,12 +40,16 @@ function StudentModal({ mode, student, onClose, onAdded, onUpdated }) {
         onAdded(saved);
         setSaving(false);
         onClose();
+      }).catch(() => {
+        setSaving(false);
       });
     } else {
       updateStudent(student.id, payload).then((updated) => {
         setSaving(false);
         onUpdated(updated);
         onClose();
+      }).catch(() => {
+        setSaving(false);
       });
     }
   }
