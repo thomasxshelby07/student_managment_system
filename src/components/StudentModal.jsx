@@ -27,8 +27,8 @@ function StudentModal({ mode, student, onClose, onAdded, onUpdated }) {
     const payload = {
       name: form.name,
       email: form.email,
-      marks: Number(form.marks) || 0,
-      attendance: Number(form.attendance) || 0,
+      marks: form.marks === '' ? null : Number(form.marks),
+      attendance: form.attendance === '' ? null : Number(form.attendance),
       profile: { class: form.course },
     };
 

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+// eslint-disable-next-line no-unused-vars
 import StudentModal from './components/StudentModal';
 
 // Builds a readable chain of study partners, e.g. "Sneha Reddy -> Karan Mehta".
@@ -23,7 +24,6 @@ function StudentDetails({ studentId, students, setStudents, onBack }) {
   useEffect(() => {
     if (presentClicks === 0) return;
     setAttendanceToday((prev) => Math.min(100, prev + 1));
-    setPresentClicks((prev) => prev + 1);
   }, [presentClicks]);
 
   if (!student) {
@@ -57,7 +57,7 @@ function StudentDetails({ studentId, students, setStudents, onBack }) {
         <p>Email: {student.email}</p>
         <p>Marks: {student.marks ?? '—'}</p>
         <p>Attendance: {attendanceToday}%</p>
-        <p>Course/Class: {student.profile.class}</p>
+        <p>Course/Class: {student.profile?.class ?? 'N/A'}</p>
         {partnerNames && <p>Study Partner: {partnerNames}</p>}
       </div>
 
